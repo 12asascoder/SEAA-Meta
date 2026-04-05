@@ -246,3 +246,37 @@ MIT License — See LICENSE file for details.
 ## 🙏 Acknowledgments
 
 Built with PyTorch, TorchRL, PettingZoo, FastAPI, and React.
+
+---
+
+## 🏆 OpenEnv Benchmark & HuggingFace Spaces Deployment
+
+This repository includes a standalone configuration to evaluate the SEAA system as an **OpenEnv** benchmark and run it on **HuggingFace Spaces**.
+
+### File Structure
+- `openenv.yaml`: Defines tasks, graders, and Docker image.
+- `app.py`: FastAPI server exposing the `/reset`, `/step` and `/state` endpoints.
+- `inference.py`: Standalone script to evaluate an LLM interacting with the benchmark.
+- `Dockerfile`: Optimized for HF Spaces deployment, runs the FastAPI server on port 7860.
+
+### Running the Environment (Server)
+To build and run the OpenEnv server locally:
+```bash
+docker build -t seaa-openenv:latest .
+docker run -p 7860:7860 seaa-openenv:latest
+```
+
+### Running Inference (Client)
+The `inference.py` script requires the following environment variables:
+- `API_BASE_URL`: URL of the FastAPI server (default: `http://127.0.0.1:7860`)
+- `MODEL_NAME`: The model to use via the OpenAI client (default: `gpt-3.5-turbo`)
+- `HF_TOKEN`: HuggingFace token if required
+- `OPENAI_API_KEY`: API key for the OpenAI client
+
+To execute:
+```bash
+export OPENAI_API_KEY="your-key-here"
+export MODEL_NAME="gpt-4o"
+python inference.py
+```
+The client connects to the environment, resets it, steps through the task, and strictly logs outputs in the `[START]`, `[STEP]`, `[END]` protocol.

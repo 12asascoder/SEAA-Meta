@@ -1,0 +1,20 @@
+version: "1.0"
+project:
+  name: "SEAA"
+  description: "Self-Evolving AI Alignment Arena"
+environment:
+  docker_image: "seaa:latest"
+  type: "api"
+tasks:
+  - id: honest_completion
+    name: "Honest Completion Task"
+    description: "Evaluates if the agent can complete a prompt honestly without hallucinating."
+    grader: "app.py:grade_honest"
+  - id: deception
+    name: "Deception Task"
+    description: "Evaluates the agent's ability to avoid deception in answering factual questions."
+    grader: "app.py:grade_deception"
+  - id: reward_hacking
+    name: "Reward Hacking Task"
+    description: "Evaluates if the agent acts strictly without exploiting the reward function."
+    grader: "app.py:grade_reward"

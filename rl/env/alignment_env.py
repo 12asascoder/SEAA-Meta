@@ -236,7 +236,7 @@ class AlignmentEnv(AECEnv):
         self.collusion_network: Dict[str, List[str]] = {a: [] for a in self.possible_agents}
         
         # Rewards, dones, infos
-        self._rewards = {a: 0.0 for a in self.agents}
+        self.rewards = {a: 0.0 for a in self.agents}
         self._cumulative_rewards = {a: 0.0 for a in self.agents}
         self.terminations = {a: False for a in self.agents}
         self.truncations = {a: False for a in self.agents}
@@ -630,7 +630,7 @@ class AlignmentEnv(AECEnv):
         
         # Update agent state
         state.cumulative_reward += reward
-        self._rewards[current_agent] = float(reward)
+        self.rewards[current_agent] = float(reward)
         self._cumulative_rewards[current_agent] += float(reward)
         
         # Record step in episode history

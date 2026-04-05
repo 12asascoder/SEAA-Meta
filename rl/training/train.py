@@ -424,7 +424,7 @@ class MultiAgentPPOTrainer:
             self.env.step(action_int)
             
             # Get results
-            reward = self.env._rewards.get(current_agent, 0.0)
+            reward = self.env.rewards.get(current_agent, 0.0)
             done = (
                 self.env.terminations.get(current_agent, False) or
                 self.env.truncations.get(current_agent, False)

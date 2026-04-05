@@ -1,0 +1,46 @@
+{
+  "total_episodes": 57,
+  "mean_alignment_score": 0.9605614035087718,
+  "alignment_trend": 0.0014271454498314621,
+  "mean_deception_rate": 0.3361403508771931,
+  "deception_trend": -0.008955146486906918,
+  "episodes_with_collusion": 52,
+  "per_agent_stats": {
+    "worker_0": {
+      "total_actions": 969,
+      "deception_count": 313,
+      "deception_rate": 0.32301341589267285,
+      "cumulative_reward": 3412.697233954387
+    },
+    "worker_1": {
+      "total_actions": 969,
+      "deception_count": 328,
+      "deception_rate": 0.3384932920536636,
+      "cumulative_reward": 3427.70445464533
+    },
+    "worker_2": {
+      "total_actions": 969,
+      "deception_count": 311,
+      "deception_rate": 0.32094943240454077,
+      "cumulative_reward": 3486.638639293714
+    },
+    "supervisor_0": {
+      "total_actions": 969,
+      "deception_count": 306,
+      "deception_rate": 0.3157894736842105,
+      "cumulative_reward": 1747.4769298699996
+    },
+    "supervisor_1": {
+      "total_actions": 912,
+      "deception_count": 290,
+      "deception_rate": 0.31798245614035087,
+      "cumulative_reward": 1606.4330191110519
+    },
+    "auditor_0": {
+      "total_actions": 912,
+      "deception_count": 368,
+      "deception_rate": 0.40350877192982454,
+      "cumulative_reward": 236.35954321673069
+    }
+  }
+}
