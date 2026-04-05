@@ -1,0 +1,8 @@
+.metrics-chart-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.metrics-chart {
+  display: block;
+}

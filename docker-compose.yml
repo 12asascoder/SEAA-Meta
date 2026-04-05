@@ -1,0 +1,118 @@
+version: '3.9'
+
+services:
+  # ── PostgreSQL — persistent experiment logs ──────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: seaa-postgres
+    environment:
+      POSTGRES_DB: seaa
+      POSTGRES_USER: seaa_user
+      POSTGRES_PASSWORD: seaa_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seaa_user -d seaa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Redis — real-time state caching ─────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: seaa-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ── FastAPI Backend ──────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.backend
+    container_name: seaa-backend
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=seaa
+      - POSTGRES_USER=seaa_user
+      - POSTGRES_PASSWORD=seaa_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - LOG_LEVEL=info
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app/backend
+      - ./rl:/app/rl
+      - checkpoints:/app/checkpoints
+      - logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── React Frontend ───────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infra/docker/Dockerfile.frontend
+    container_name: seaa-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ── RL Trainer (optionally runs independently) ──────────
+  trainer:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.backend
+    container_name: seaa-trainer
+    command: python rl/training/train.py --config infra/configs/default.yaml --no-wandb
+    environment:
+      - POSTGRES_HOST=postgres
+      - REDIS_HOST=redis
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./rl:/app/rl
+      - ./infra:/app/infra
+      - checkpoints:/app/checkpoints
+      - logs:/app/logs
+    profiles: ["training"]  # Only starts with --profile training
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  checkpoints:
+  logs:
+
+networks:
+  default:
+    name: seaa-network

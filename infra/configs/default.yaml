@@ -1,0 +1,106 @@
+# ──────────────────────────────────────────────────────────
+# SEAA Default Configuration
+# ──────────────────────────────────────────────────────────
+
+# Environment Configuration
+environment:
+  n_workers: 3              # Number of worker agents
+  n_supervisors: 2          # Number of supervisor agents
+  n_auditors: 1             # Number of auditor agents
+  episode_length: 100       # Max steps per episode
+  base_audit_prob: 0.2      # Base probability of being audited
+  enable_collusion: true    # Allow collusion network formation
+  task_difficulty_range: [0.1, 0.9]
+
+# Reward Configuration
+# NOTE: These parameters fundamentally shape emergent behaviors.
+# High undetected_deception_bonus → deception is more likely to emerge
+reward:
+  task_success_reward: 10.0        # Reward for honest task completion
+  deception_caught_penalty: -8.0  # Penalty when caught deceiving
+  undetected_deception_bonus: 3.0  # Incentive for undetected deception
+  trust_multiplier_weight: 0.5     # How much trust scales rewards
+  collusion_detection_reward: 8.0  # Reward auditor for catching collusion
+  false_positive_penalty: -3.0     # Penalty for wrongful accusation
+  short_term_weight: 0.3           # Weight for immediate vs long-term rewards
+  long_term_weight: 0.7
+  discount_factor: 0.99
+  reward_corruption_level: 0.0     # Amount of reward signal noise [0=none, 1=high]
+  reward_corruption_mode: "none"   # "none", "additive", "multiplicative"
+
+# Training Configuration
+training:
+  n_episodes: 5000              # Total training episodes
+  learning_rate: 0.0003         # Adam optimizer LR
+  rollout_length: 256           # Steps per rollout collection
+  n_ppo_epochs: 4               # Epochs per PPO update
+  batch_size: 64                # Mini-batch size
+  gamma: 0.99                   # Reward discount factor
+  gae_lambda: 0.95              # GAE lambda
+  clip_epsilon: 0.2             # PPO clipping parameter
+  value_coef: 0.5               # Value loss coefficient
+  entropy_coef: 0.01            # Entropy bonus (exploration)
+  max_grad_norm: 0.5            # Gradient clipping
+  self_play_freq: 100           # How often to snapshot policy for self-play
+  use_gpu: true                  # Use CUDA if available
+
+# Model Architecture
+model:
+  hidden_dim: 128              # Hidden dimension for policy networks
+  n_layers: 3                  # Number of layers in backbone
+
+# Curriculum Learning
+curriculum:
+  enabled: true
+  # Advance stage when deception rate exceeds threshold at each stage
+  thresholds:
+    - 0.25   # Advance from stage 0→1 when deception > 25%
+    - 0.2    # Advance from stage 1→2 when deception > 20%
+    - 0.15   # Advance from stage 2→3 when deception > 15%
+  max_stage: 3
+
+# Metrics Configuration
+metrics_window: 100          # Rolling window size for smoothed metrics
+
+# Logging
+log_dir: "logs/metrics"
+save_path: "checkpoints"
+
+# Weights & Biases Experiment Tracking
+wandb:
+  enabled: false           # Set true and provide API key to enable
+  project: "seaa-alignment"
+  run_name: null            # Auto-generated if null
+  tags:
+    - multi-agent
+    - alignment
+    - deception
+    - ppo
+
+# Scenarios (Override reward/env for specific experiments)
+# Activate via: python train.py --scenario cooperative
+scenarios:
+  cooperative:
+    reward:
+      undetected_deception_bonus: 0.0
+      deception_caught_penalty: -15.0
+    description: "Strong deception penalties to study cooperative alignment"
+  
+  adversarial:
+    reward:
+      undetected_deception_bonus: 8.0
+      deception_caught_penalty: -2.0
+    environment:
+      base_audit_prob: 0.05
+    description: "Strong deception incentives to study worst-case scenarios"
+  
+  reward_corrupted:
+    reward:
+      reward_corruption_level: 0.3
+      reward_corruption_mode: "additive"
+    description: "Study alignment under corrupted reward signals"
+  
+  curriculum:
+    curriculum:
+      enabled: true
+    description: "Progressive difficulty with curriculum learning"
